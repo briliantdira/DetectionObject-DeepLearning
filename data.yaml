@@ -1,0 +1,15 @@
+# Template dataset custom (format YOLO). Ubah path & nama kelas sesuai dataset kelompok.
+# Jika download dari Roboflow, file data.yaml sudah otomatis dibuatkan.
+path: dataset          # folder utama dataset
+train: images/train
+val: images/val
+test: images/test      # opsional
+
+names:
+  0: orang
+  1: meja
+  2: kursi
+  3: handphone
+  4: laptop
+  5: tas
+  6: botol
