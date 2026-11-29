@@ -41,6 +41,30 @@ python detect_video.py --source 0 --show
 
 Bobot `yolo11n.pt` otomatis terunduh saat pertama dijalankan. Model lain: `yolo11s.pt` (lebih akurat, lebih lambat), `yolo11m.pt`, dst.
 
+### 🍽️ Deteksi Meja Restoran (Kosong vs Terisi)
+
+Fitur khusus untuk konteks bisnis restoran — mendeteksi meja yang **KOSONG** (overlay hijau) dan **TERISI** (overlay merah).
+
+```bash
+# Satu gambar restoran
+python detect_table.py --source sample_restoran/restoran_1.jpg
+
+# Semua gambar dalam folder
+python detect_table.py --source sample_restoran/
+
+# Lebih sensitif (turunkan confidence)
+python detect_table.py --source sample_restoran/ --conf 0.15
+
+# Tanpa buka otomatis
+python detect_table.py --source sample_restoran/ --no-open
+```
+
+**Cara kerja:** YOLO mendeteksi `dining table` dan `person` dari model COCO pretrained. Jika ada orang di dekat/atas meja → meja **TERISI** (merah). Jika tidak → meja **KOSONG** (hijau). Juga mempertimbangkan objek di atas meja (gelas, piring, botol, dll.) sebagai indikator tambahan.
+
+**Hasil:** disimpan di folder `hasil_meja/` dengan overlay warna dan panel ringkasan.
+
+Fitur ini juga tersedia di aplikasi web (Streamlit), pilih mode **"🍽️ Deteksi Meja Restoran"**.
+
 ## Tahap 3 — Aplikasi web (nilai plus untuk demo)
 
 ```bash
