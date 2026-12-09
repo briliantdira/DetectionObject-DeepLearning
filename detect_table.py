@@ -1,25 +1,3 @@
-"""
-detect_table.py — Deteksi Meja Kosong vs Terisi untuk Restoran 🍽️
-
-Definisi:
-    TERISI = ada PERSON di zona kursi/duduk sekitar meja (jumlah orang ditampilkan).
-    KOSONG = tidak ada PERSON di zona kursi/duduk sekitar meja.
-    Barang di atas meja (gelas, piring, dll.) TIDAK dihitung.
-
-Cara kerja:
-    1. YOLO pretrained (COCO) mendeteksi 'dining table' (kelas 60) dan 'person' (kelas 0)
-    2. Area meja diperluas ke zona kursi di sekelilingnya
-    3. Tiap person di-assign ke SATU meja saja (yang terdekat) agar tidak terhitung ganda
-       di meja yang berdekatan
-    4. Meja TERISI -> overlay MERAH, meja KOSONG -> overlay HIJAU,
-       person yang duduk di meja diberi bounding box BIRU
-
-Cara pakai:
-    python detect_table.py --source sample_restoran/restoran_1.jpg
-    python detect_table.py --source sample_restoran/
-    python detect_table.py --source sample_restoran/ --conf 0.15 --model yolo11s.pt
-"""
-
 import argparse
 import os
 import platform
@@ -29,6 +7,9 @@ from pathlib import Path
 import cv2
 import numpy as np
 from ultralytics import YOLO
+
+'''python detect_table.py --source sample_restoran/restoran_1.jpg
+    python detect_table.py --source sample_restoran/'''
 
 EXT = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
 
@@ -40,8 +21,6 @@ MERAH = (0, 0, 220)
 BIRU = (255, 120, 0)
 PUTIH = (255, 255, 255)
 
-
-# ─── Geometri ────────────────────────────────────────────────────────────────
 
 def hitung_overlap(box_a, box_b):
     """Luas irisan / luas box_a."""
@@ -89,8 +68,6 @@ def person_di_zona_meja(person_box, zona, min_overlap=0.05):
     return False
 
 
-# ─── Analisis ────────────────────────────────────────────────────────────────
-
 def ekstrak_deteksi(result):
     """Pisahkan hasil YOLO menjadi list meja [(box, conf)] dan list person [box]."""
     meja, person = [], []
@@ -105,14 +82,7 @@ def ekstrak_deteksi(result):
 
 
 def analisis_meja(meja_dets, person_boxes, img_shape):
-    """Tentukan status tiap meja dari keberadaan person di zona kursinya.
 
-    Setiap person hanya di-assign ke 1 meja (yang terdekat dari zona yang memuatnya),
-    supaya zona yang saling tumpang tindih tidak menghitung orang yang sama dua kali.
-
-    Returns:
-        list of dict: box, zona_kursi, status, jumlah_orang, orang_boxes, conf
-    """
     hasil = []
     for box_meja, conf in meja_dets:
         hasil.append({
@@ -140,8 +110,6 @@ def analisis_meja(meja_dets, person_boxes, img_shape):
         m['status'] = 'TERISI' if m['jumlah_orang'] > 0 else 'KOSONG'
     return hasil
 
-
-# ─── Visualisasi ─────────────────────────────────────────────────────────────
 
 def gambar_overlay_meja(img, daftar_meja, alpha=0.35):
     """Overlay HIJAU (kosong) / MERAH (terisi) pada meja, bbox BIRU pada person, plus label."""
@@ -219,8 +187,6 @@ def gambar_ringkasan(img, daftar_meja):
         cv2.putText(img, text, (padding, y), cv2.FONT_HERSHEY_SIMPLEX, fs, warna, th)
     return img
 
-
-# ─── Pipeline ────────────────────────────────────────────────────────────────
 
 def proses_gambar(path, model, conf, out_dir):
     """Deteksi -> analisis meja -> overlay -> simpan."""
