@@ -1,6 +1,4 @@
 """
-detect_table_video.py — Deteksi Meja Kosong vs Terisi untuk Restoran (VERSI VIDEO) 🍽️
-
 Versi video dari detect_table.py. Logika deteksi & tampilan overlay SAMA:
     TERISI = ada PERSON di zona kursi sekitar meja  -> overlay MERAH
     KOSONG = tidak ada PERSON di zona kursi          -> overlay HIJAU
