@@ -36,6 +36,7 @@ from detect_table import (
 )
 
 
+
 # ─── Pelacak meja antar frame ────────────────────────────────────────────────
 
 def iou(a, b):
